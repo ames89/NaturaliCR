@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ProvinceDashboard } from '../components/ProvinceDashboard';
+import { Timeline } from '../components/Timeline';
+import { supabase } from '../lib/supabase';
+
+// Fetch de datos al cargar la página (SSR o Build Time, dependiendo de la configuración)
+const { data: provinces } = await supabase.from('provinces').select('*');
+const { data: events } = await supabase.from('timeline_events').select('*').order('start_year');
+
+const pageTitle = "NaturaCR - Historia y Geografía de Costa Rica";
+---
+
+<Layout title={pageTitle}>
+  <div class="space-y-32 mb-32">
+    
+    {/* Sección Hero y Mapa Interactivo */}
+    <section class="relative">
+      <div class="text-center mb-16 space-y-4">
+        <span class="inline-block py-1 px-3 rounded-full bg-green-100 text-green-700 text-sm font-semibold tracking-wide uppercase">
+          Plataforma Educativa
+        </span>
+        <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Descubre <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-500">Costa Rica</span>
+        </h1>
+        <p class="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Una herramienta interactiva diseñada para prepararte para el examen de naturalización. Explora nuestra geografía y viaja por nuestra historia.
+        </p>
+      </div>
+      
+      <ProvinceDashboard client:load provinces={provinces} />
+    </section>
+
+    {/* Sección de Historia / Timeline */}
+    <section id="historia" class="relative">
+      <div class="text-center mb-20 space-y-4">
+         <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold tracking-wide uppercase">
+          Nuestra Historia
+        </span>
+         <h2 class="text-4xl md:text-5xl font-bold text-slate-800">
+           Línea del Tiempo
+         </h2>
+         <p class="text-lg text-slate-500 max-w-xl mx-auto">
+           Recorre los momentos clave que forjaron nuestra identidad nacional, desde la independencia hasta la actualidad.
+         </p>
+      </div>
+
+      {events && events.length > 0 ? (
+        <Timeline client:visible events={events} />
+      ) : (
+        <div className="text-center p-12 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+          <p className="text-slate-500 text-lg">No hay eventos registrados aún.</p>
+          <a href="/admin" className="text-green-600 font-semibold hover:underline mt-2 inline-block">
+            Ir al Administrador para agregar eventos
+          </a>
+        </div>
+      )}
+    </section>
+
+  </div>
+
+  <footer class="text-center text-slate-400 py-12 border-t border-slate-100 mt-20">
+    <p>&copy; {new Date().getFullYear()} NaturaCR. Proyecto Educativo.</p>
+    <div class="mt-4 flex justify-center gap-6 text-sm">
+      <a href="/admin" class="hover:text-slate-600 transition-colors">Administración</a>
+      <a href="#" class="hover:text-slate-600 transition-colors">Términos</a>
+      <a href="#" class="hover:text-slate-600 transition-colors">Privacidad</a>
+    </div>
+  </footer>
+</Layout>
