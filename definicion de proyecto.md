@@ -16,32 +16,33 @@ Estilo "App Educativa Moderna": Limpio, tarjetas con bordes redondeados (rounded
 Paleta de colores inspirada en la naturaleza de CR (Verdes bosque, Azules marinos, Cremas suaves).
 Estructura del Proyecto:
 Necesito que generes el código para las siguientes secciones. Por favor, sé explicativo.
+
 1. Configuración de Supabase:
-Ya he creado dos tablas en mi base de datos: timeline_events y provinces.
-timeline_events tiene: title, start_year, end_year, category, description, achievements (array de texto), image_url.
-provinces tiene: name, limits_text, cantons_list (array de texto), image_url.
-Por favor, provee el código para el cliente de Supabase en Astro (src/lib/supabase.js).
+   Ya he creado dos tablas en mi base de datos: timeline_events y provinces.
+   timeline_events tiene: title, start_year, end_year, category, description, achievements (array de texto), image_url.
+   provinces tiene: name, limits_text, cantons_list (array de texto), image_url.
+   Por favor, provee el código para el cliente de Supabase en Astro (src/lib/supabase.js).
 2. Componente: Mapa Interactivo (SVG):
-Crea un componente .astro o .jsx que renderice un mapa SVG de Costa Rica dividido por las 7 provincias.
-Al hacer hover sobre una provincia, debe resaltar (cambio de color).
-Al hacer click en una provincia, debe mostrar un modal o un panel lateral con la información traída de la base de datos (Límites, Lista de Cantones, etc.).
+   Crea un componente .astro o .jsx que renderice un mapa SVG de Costa Rica dividido por las 7 provincias.
+   Al hacer hover sobre una provincia, debe resaltar (cambio de color).
+   Al hacer click en una provincia, debe mostrar un modal o un panel lateral con la información traída de la base de datos (Límites, Lista de Cantones, etc.).
 3. Componente: Línea de Tiempo (Timeline):
-Debe mostrar los eventos ordenados cronológicamente (start_year).
-Diseño: Una línea vertical central. A la izquierda/derecha salen tarjetas con la foto del presidente/hito y sus logros.
-Usa framer-motion para que los elementos aparezcan (fade-in) conforme hago scroll hacia abajo.
-Importante: Debe renderizar la lista de "Logros" (achievements) como <ul> con bullets, ya que es información clave para el examen.
+   Debe mostrar los eventos ordenados cronológicamente (start_year).
+   Diseño: Una línea vertical central. A la izquierda/derecha salen tarjetas con la foto del presidente/hito y sus logros.
+   Usa framer-motion para que los elementos aparezcan (fade-in) conforme hago scroll hacia abajo.
+   Importante: Debe renderizar la lista de "Logros" (achievements) como <ul> con bullets, ya que es información clave para el examen.
 4. Área de Administración (CRUD):
-Ruta: /admin.
-Protección: Si no estoy logueado, redirigir a /login.
-Quiero un formulario simple para Agregar/Editar eventos históricos.
-Input para Título, Años, Descripción.
-Un campo dinámico para agregar múltiples "Logros" (puntos clave del mandato).
-Input file para subir imagen a Supabase Storage.
-Quiero otro formulario para editar la información de las provincias (texto de límites y lista de cantones).
-Instrucciones adicionales:
-Usa Astro Actions (si es posible en la versión actual) o API Endpoints para manejar el envío de formularios del admin.
-Prioriza la legibilidad del código para que yo pueda entenderlo y mantenerlo.
-Empieza dándome la estructura de carpetas recomendada y la configuración del cliente de Supabase.
+   Ruta: /admin.
+   Protección: Si no estoy logueado, redirigir a /login.
+   Quiero un formulario simple para Agregar/Editar eventos históricos.
+   Input para Título, Años, Descripción.
+   Un campo dinámico para agregar múltiples "Logros" (puntos clave del mandato).
+   Input file para subir imagen a Supabase Storage.
+   Quiero otro formulario para editar la información de las provincias (texto de límites y lista de cantones).
+   Instrucciones adicionales:
+   Usa Astro Actions (si es posible en la versión actual) o API Endpoints para manejar el envío de formularios del admin.
+   Prioriza la legibilidad del código para que yo pueda entenderlo y mantenerlo.
+   Empieza dándome la estructura de carpetas recomendada y la configuración del cliente de Supabase.
 
 ### User Input
 
@@ -50,6 +51,7 @@ Empieza dándome la estructura de carpetas recomendada y la configuración del c
 ¡Listo! He creado la estructura completa de tu proyecto **NaturaCR**. He configurado Astro con React, TailwindCSS y Supabase, e implementado los componentes clave con un diseño moderno y animaciones suaves.
 
 ### 📂 Estructura del Proyecto Generada
+
 - **[src/lib/supabase.ts](cci:7://file:///Users/angelechavarria/Documents/personal/NaturaliCR/src/lib/supabase.ts:0:0-0:0)**: Cliente de Supabase listo para usar.
 - **`src/components/`**:
   - `InteractiveMap.tsx`: Mapa SVG interactivo (base).
@@ -64,6 +66,7 @@ Empieza dándome la estructura de carpetas recomendada y la configuración del c
 ### 🚀 Pasos para Iniciar
 
 1.  **Crea un archivo `.env`** en la raíz del proyecto y agrega tus claves de Supabase:
+
     ```env
     PUBLIC_SUPABASE_URL=tu_url_de_supabase
     PUBLIC_SUPABASE_ANON_KEY=tu_clave_anonima
@@ -84,7 +87,8 @@ Empieza dándome la estructura de carpetas recomendada y la configuración del c
     ```
 
 ### 💡 Notas Importantes
-- **Mapa SVG**: En `src/components/InteractiveMap.tsx`, he dejado **placeholders** en los `paths` del SVG. Necesitas buscar un SVG real de las provincias de Costa Rica (puedes encontrarlo gratis en *SimpleMaps* o *Wikimedia*) y reemplazar las coordenadas `d="..."` para cada provincia.
+
+- **Mapa SVG**: En `src/components/InteractiveMap.tsx`, he dejado **placeholders** en los `paths` del SVG. Necesitas buscar un SVG real de las provincias de Costa Rica (puedes encontrarlo gratis en _SimpleMaps_ o _Wikimedia_) y reemplazar las coordenadas `d="..."` para cada provincia.
 - **Autenticación**: El panel de administración utiliza autenticación **Client-Side** para garantizar compatibilidad inmediata con las políticas de seguridad de Supabase sin necesidad de configurar cookies complejas en el servidor.
 - **Diseño**: He utilizado una paleta de colores inspirada en la naturaleza (Verdes bosque, Azules profundos y tonos crema) junto con `framer-motion` para que los elementos aparezcan elegantemente al hacer scroll.
 
