@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PROVINCES } from './Map/provinces';
+import { PROVINCES, type Province } from './Map/provinces';
 
 export const InteractiveMap = ({
   onProvinceSelect,
 }: {
-  onProvinceSelect: (province: any) => void;
+  onProvinceSelect: (province: Province) => void;
 }) => {
   const [hoveredProvince, setHoveredProvince] = useState<string | null>(null);
 
   return (
     <div className="relative mx-auto aspect-[4/3] w-full max-w-4xl overflow-hidden rounded-2xl border border-blue-100 bg-blue-50/50 p-4 shadow-lg">
       <svg
-        viewBox="0 0 500 300" // Ajusta según tu SVG real
+        viewBox="250 150 700 300"
         className="h-full w-full drop-shadow-xl"
         preserveAspectRatio="xMidYMid meet"
       >

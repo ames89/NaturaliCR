@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { InteractiveMap } from './InteractiveMap';
+import { type Province as MapProvince } from './Map/provinces';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin } from 'lucide-react';
 
@@ -18,7 +19,7 @@ interface DashboardProps {
 export const ProvinceDashboard = ({ provinces }: DashboardProps) => {
   const [selectedProvince, setSelectedProvince] = useState<Province | null>(null);
 
-  const handleProvinceSelect = (mapProvince: any) => {
+  const handleProvinceSelect = (mapProvince: MapProvince) => {
     // Intentar encontrar la provincia en los datos de Supabase usando el nombre
     // El mapa envía { name: 'San José', ... }
     const found = provinces?.find((p) => p.name === mapProvince.name);
@@ -32,7 +33,7 @@ export const ProvinceDashboard = ({ provinces }: DashboardProps) => {
         name: mapProvince.name,
         limits_text: 'Información pendiente de agregar en la base de datos.',
         cantons_list: [],
-        image_url: null,
+        image_url: undefined,
       });
     }
   };
