@@ -65,10 +65,11 @@ if (selectedProvinceId) {
 
         <form id="add-event-form" class="space-y-4">
           <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700"
+            <label for="title" class="mb-1 block text-sm font-medium text-slate-700"
               >Título del Evento / Presidente</label
             >
             <input
+              id="title"
               type="text"
               name="title"
               required
@@ -78,8 +79,9 @@ if (selectedProvinceId) {
 
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="mb-1 block text-sm font-medium text-slate-700">Año Inicio</label>
+              <label for="start_year" class="mb-1 block text-sm font-medium text-slate-700">Año Inicio</label>
               <input
+                id="start_year"
                 type="number"
                 name="start_year"
                 required
@@ -87,9 +89,10 @@ if (selectedProvinceId) {
               />
             </div>
             <div>
-              <label class="mb-1 block text-sm font-medium text-slate-700">Año Fin (Opcional)</label
+              <label for="end_year" class="mb-1 block text-sm font-medium text-slate-700">Año Fin (Opcional)</label
               >
               <input
+                id="end_year"
                 type="number"
                 name="end_year"
                 class="w-full rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-green-500"
@@ -98,8 +101,9 @@ if (selectedProvinceId) {
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700">Categoría</label>
+            <label for="category" class="mb-1 block text-sm font-medium text-slate-700">Categoría</label>
             <select
+              id="category"
               name="category"
               class="w-full rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-green-500"
             >
@@ -111,8 +115,9 @@ if (selectedProvinceId) {
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700">Descripción Breve</label>
+            <label for="description" class="mb-1 block text-sm font-medium text-slate-700">Descripción Breve</label>
             <textarea
+              id="description"
               name="description"
               rows="3"
               required
@@ -121,10 +126,11 @@ if (selectedProvinceId) {
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700"
+            <label for="achievements" class="mb-1 block text-sm font-medium text-slate-700"
               >Logros (Uno por línea)</label
             >
             <textarea
+              id="achievements"
               name="achievements"
               rows="4"
               placeholder="• Construcción del Teatro Nacional
@@ -135,8 +141,9 @@ if (selectedProvinceId) {
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700">Imagen (Opcional)</label>
+            <label for="image" class="mb-1 block text-sm font-medium text-slate-700">Imagen (Opcional)</label>
             <input
+              id="image"
               type="file"
               name="image"
               accept="image/*"
@@ -179,10 +186,11 @@ if (selectedProvinceId) {
 
         {/* Selector de provincia */}
         <div class="mb-6">
-          <label class="mb-1 block text-sm font-medium text-slate-700"
+          <label for="province-select" class="mb-1 block text-sm font-medium text-slate-700"
             >Selecciona una Provincia para editar:</label
           >
           <select
+            id="province-select"
             onchange="window.location.href=`?province_id=${this.value}`"
             class="w-full cursor-pointer rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500"
           >
@@ -208,10 +216,11 @@ if (selectedProvinceId) {
               </div>
 
               <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">
+                <label for="limits_text" class="mb-1 block text-sm font-medium text-slate-700">
                   Límites (Descripción)
                 </label>
                 <textarea
+                  id="limits_text"
                   name="limits_text"
                   rows="3"
                   class="w-full resize-none rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500"
@@ -221,10 +230,11 @@ if (selectedProvinceId) {
               </div>
 
               <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">
+                <label for="cantons_list" class="mb-1 block text-sm font-medium text-slate-700">
                   Lista de Cantones (Uno por línea)
                 </label>
                 <textarea
+                  id="cantons_list"
                   name="cantons_list"
                   rows="6"
                   class="w-full resize-none rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500"
@@ -289,8 +299,8 @@ if (selectedProvinceId) {
         e.preventDefault();
 
         // Type casting para TS en el script inline de Astro es limitado/irrelevante en runtime, pero ayuda si usas checkJs
-        const formElement = e.target;
-        const btn = document.getElementById('btn-save-event');
+        const formElement = e.target as HTMLFormElement;
+        const btn = document.getElementById('btn-save-event') as HTMLButtonElement;
         const originalText = btn.innerText;
 
         btn.disabled = true;
@@ -301,7 +311,7 @@ if (selectedProvinceId) {
 
           // 1. Subir imagen si existe
           let imageUrl = null;
-          const imageFile = formData.get('image');
+          const imageFile = formData.get('image') as File;
 
           if (imageFile && imageFile.size > 0) {
             const fileExt = imageFile.name.split('.').pop();
@@ -319,7 +329,7 @@ if (selectedProvinceId) {
           }
 
           // 2. Procesar logros
-          const achievementsText = formData.get('achievements');
+          const achievementsText = formData.get('achievements') as string;
           const achievements = achievementsText
             .split('\n')
             .map((l) => l.trim())
@@ -328,8 +338,8 @@ if (selectedProvinceId) {
           // 3. Insertar
           const { error } = await supabase.from('timeline_events').insert({
             title: formData.get('title'),
-            start_year: parseInt(formData.get('start_year')),
-            end_year: formData.get('end_year') ? parseInt(formData.get('end_year')) : null,
+            start_year: parseInt(formData.get('start_year') as string),
+            end_year: formData.get('end_year') ? parseInt(formData.get('end_year') as string) : null,
             category: formData.get('category'),
             description: formData.get('description'),
             achievements: achievements,
@@ -341,7 +351,7 @@ if (selectedProvinceId) {
           alert('Evento guardado exitosamente');
           formElement.reset();
         } catch (err) {
-          alert('Error: ' + err.message);
+          alert('Error: ' + (err as Error).message);
           console.error(err);
         } finally {
           btn.disabled = false;
@@ -355,8 +365,8 @@ if (selectedProvinceId) {
     if (updateProvinceForm) {
       updateProvinceForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const formElement = e.target;
-        const btn = document.getElementById('btn-update-province');
+        const formElement = e.target as HTMLFormElement;
+        const btn = document.getElementById('btn-update-province') as HTMLButtonElement;
         const originalText = btn.innerText;
 
         btn.disabled = true;
@@ -366,7 +376,7 @@ if (selectedProvinceId) {
           const formData = new FormData(formElement);
           const id = formData.get('id');
           const limits = formData.get('limits_text');
-          const cantonsText = formData.get('cantons_list');
+          const cantonsText = formData.get('cantons_list') as string;
           const cantons = cantonsText
             .split('\n')
             .map((l) => l.trim())
@@ -383,7 +393,7 @@ if (selectedProvinceId) {
           // Recargar para ver cambios
           window.location.reload();
         } catch (err) {
-          alert('Error: ' + err.message);
+          alert('Error: ' + (err as Error).message);
         } finally {
           btn.disabled = false;
           btn.textContent = originalText;
