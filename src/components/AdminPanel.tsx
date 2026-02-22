@@ -84,20 +84,12 @@ export default function AdminPanel() {
       if (imageFile && imageFile.size > 0) {
         const uploadData = new FormData();
         uploadData.append('file', imageFile);
-        uploadData.append('upload_preset', import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET || '');
-
-        const cloudinaryUrl = import.meta.env.PUBLIC_CLOUDINARY_URL || '';
-
-        if (!cloudinaryUrl || !import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET) {
-          throw new Error('Configura Cloudinary en tu archivo .env');
-        }
-
-        const uploadRes = await fetch(cloudinaryUrl, {
+        const uploadRes = await fetch('/api/upload', {
           method: 'POST',
           body: uploadData,
         });
 
-        if (!uploadRes.ok) throw new Error('Error subiendo imagen a Cloudinary');
+        if (!uploadRes.ok) throw new Error('Error subiendo imagen en el servidor');
 
         const uploadResult = await uploadRes.json();
         imageUrl = uploadResult.secure_url;
