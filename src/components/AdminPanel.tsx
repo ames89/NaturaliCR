@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
 import { PROVINCES } from './Map/provinces';
 
 export default function AdminPanel() {
@@ -20,20 +19,27 @@ export default function AdminPanel() {
   }, []);
 
   const checkSession = async () => {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session) {
+    try {
+      const res = await fetch('/api/auth/session');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.user) {
+          setSession({ user: data.user });
+        } else {
+          window.location.href = '/login';
+        }
+      } else {
+        window.location.href = '/login';
+      }
+    } catch (e) {
       window.location.href = '/login';
-    } else {
-      setSession(session);
     }
     setLoading(false);
   };
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (!error) window.location.href = '/login';
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/login';
   };
 
   const loadProvince = async (id: string) => {
@@ -44,11 +50,9 @@ export default function AdminPanel() {
     }
     const staticProv = PROVINCES.find((p) => p.id === id);
     if (staticProv) {
-      const { data } = await supabase
-        .from('provinces')
-        .select('*')
-        .eq('id', id)
-        .single();
+      const res = await fetch('/api/provinces');
+      const provinces = await res.json();
+      const data = provinces.find((p: any) => p.id === id);
 
       if (data) {
         setSelectedProvince(data);
@@ -78,18 +82,25 @@ export default function AdminPanel() {
       const imageFile = formData.get('image') as File;
 
       if (imageFile && imageFile.size > 0) {
-        const fileExt = imageFile.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `timeline/${fileName}`;
+        const uploadData = new FormData();
+        uploadData.append('file', imageFile);
+        uploadData.append('upload_preset', import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET || '');
 
-        const { error: uploadError } = await supabase.storage
-          .from('images')
-          .upload(filePath, imageFile);
+        const cloudinaryUrl = import.meta.env.PUBLIC_CLOUDINARY_URL || '';
 
-        if (uploadError) throw new Error('Error subiendo imagen: ' + uploadError.message);
+        if (!cloudinaryUrl || !import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET) {
+          throw new Error('Configura Cloudinary en tu archivo .env');
+        }
 
-        const { data } = supabase.storage.from('images').getPublicUrl(filePath);
-        imageUrl = data.publicUrl;
+        const uploadRes = await fetch(cloudinaryUrl, {
+          method: 'POST',
+          body: uploadData,
+        });
+
+        if (!uploadRes.ok) throw new Error('Error subiendo imagen a Cloudinary');
+
+        const uploadResult = await uploadRes.json();
+        imageUrl = uploadResult.secure_url;
       }
 
       // 2. Procesar logros
@@ -100,17 +111,24 @@ export default function AdminPanel() {
         .filter((l) => l.length > 0);
 
       // 3. Insertar
-      const { error } = await supabase.from('timeline_events').insert({
-        title: formData.get('title'),
-        start_year: parseInt(formData.get('start_year') as string),
-        end_year: formData.get('end_year') ? parseInt(formData.get('end_year') as string) : null,
-        category: formData.get('category'),
-        description: formData.get('description'),
-        achievements: achievements,
-        image_url: imageUrl,
+      const res = await fetch('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: formData.get('title'),
+          start_year: parseInt(formData.get('start_year') as string),
+          end_year: formData.get('end_year') ? parseInt(formData.get('end_year') as string) : null,
+          category: formData.get('category'),
+          description: formData.get('description'),
+          achievements: achievements,
+          image_url: imageUrl,
+        })
       });
 
-      if (error) throw new Error(error.message);
+      if (!res.ok) {
+        const d = await res.json();
+        throw new Error(d.error || 'Error insertando evento');
+      }
 
       alert('Evento guardado exitosamente');
       formElement.reset();
@@ -129,14 +147,22 @@ export default function AdminPanel() {
       const formData = new FormData(e.currentTarget);
       const limits = formData.get('limits_text') as string;
 
-      const { error } = await supabase.from('provinces').upsert({
-        id: selectedProvince.id,
-        name: selectedProvince.name,
-        limits_text: limits,
-        cantons_list: cantonsArray,
+      const res = await fetch('/api/provinces', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: selectedProvince.id,
+          name: selectedProvince.name,
+          limits_text: limits,
+          cantons_list: cantonsArray,
+        })
       });
 
-      if (error) throw new Error(error.message);
+      if (!res.ok) {
+        const d = await res.json();
+        throw new Error(d.error || 'Error guardando provincia');
+      }
+
       alert('Provincia y cantones guardados correctamente');
     } catch (err: any) {
       alert('Error: ' + err.message);

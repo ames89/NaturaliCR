@@ -2,11 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import { ProvinceDashboard } from '../components/ProvinceDashboard';
 import { Timeline } from '../components/Timeline';
-import { supabase } from '../lib/supabase';
+import { connectToDatabase } from '../lib/mongodb';
 
 // Fetch de datos al cargar la página (SSR o Build Time, dependiendo de la configuración)
-const { data: provinces } = await supabase.from('provinces').select('*');
-const { data: events } = await supabase.from('timeline_events').select('*').order('start_year');
+let provinces = [];
+let events = [];
+
+try {
+  const { db } = await connectToDatabase();
+  provinces = await db.collection('provinces').find().toArray();
+  events = await db.collection('timeline_events').find().sort({ start_year: 1 }).toArray();
+} catch (e) {
+  console.warn("Could not load data from MongoDB (likely during build):", e);
+}
 
 const pageTitle = 'NaturaCR - Historia y Geografía de Costa Rica';
 ---
