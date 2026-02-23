@@ -1,7 +1,7 @@
-import { MongoClient } from 'mongodb';
+import { MongoClient, Db } from 'mongodb';
 
 let cachedClient: MongoClient | null = null;
-let cachedDb: any = null;
+let cachedDb: Db | null = null;
 
 export async function connectToDatabase() {
   const uri = import.meta.env.MONGODB_URI || process.env.MONGODB_URI || '';
@@ -16,7 +16,7 @@ export async function connectToDatabase() {
 
   const client = new MongoClient(uri);
   await client.connect();
-  const db = client.db('naturalicr');
+  const db = client.db(import.meta.env.MONGODB_DB || process.env.MONGODB_DB || 'naturalicr');
 
   cachedClient = client;
   cachedDb = db;
