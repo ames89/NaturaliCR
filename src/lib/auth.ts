@@ -1,6 +1,10 @@
 import { SignJWT, jwtVerify } from 'jose';
 
-const secretStr = import.meta.env.JWT_SECRET || process.env.JWT_SECRET || 'super-secret-key-123';
+const secretStr = import.meta.env.JWT_SECRET || process.env.JWT_SECRET;
+if (!secretStr) {
+  throw new Error('JWT_SECRET environment variable is not set');
+}
+
 const ENCODED_SECRET = new TextEncoder().encode(secretStr);
 
 export async function signToken(payload: any) {
