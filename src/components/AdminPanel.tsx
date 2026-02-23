@@ -50,9 +50,8 @@ export default function AdminPanel() {
     }
     const staticProv = PROVINCES.find((p) => p.id === id);
     if (staticProv) {
-      const res = await fetch('/api/provinces');
-      const provinces = await res.json();
-      const data = provinces.find((p: any) => p.id === id);
+      const res = await fetch(`/api/provinces?id=${id}`);
+      const data = res.ok ? await res.json() : null;
 
       if (data) {
         setSelectedProvince(data);

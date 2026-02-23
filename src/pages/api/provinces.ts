@@ -10,9 +10,17 @@ const provinceSchema = z.object({
   cantons_list: z.array(z.string()),
 });
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ request }) => {
   try {
+    const url = new URL(request.url);
+    const id = url.searchParams.get('id');
     const { db } = await connectToDatabase();
+
+    if (id) {
+      const province = await db.collection('provinces').findOne({ id });
+      return new Response(JSON.stringify(province || null), { status: 200 });
+    }
+
     const provinces = await db.collection('provinces').find().toArray();
     return new Response(JSON.stringify(provinces), { status: 200 });
   } catch (error: any) {
