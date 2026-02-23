@@ -23,7 +23,7 @@ export default tseslint.config(
 
   // React configuration
   {
-    files: ['**/*.{jsx,tsx}'],
+    files: ['**/*.{jsx,tsx,astro}'],
     ...reactPlugin.configs.flat.recommended,
     ...reactPlugin.configs.flat['jsx-runtime'],
     plugins: {

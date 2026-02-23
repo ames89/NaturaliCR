@@ -12,7 +12,9 @@ import Layout from '../layouts/Layout.astro';
 
       <form id="login-form" class="space-y-6">
         <div>
-          <label for="email" class="mb-1 block text-sm font-medium text-slate-700">Correo Electrónico</label>
+          <label for="email" class="mb-1 block text-sm font-medium text-slate-700"
+            >Correo Electrónico</label
+          >
           <input
             type="email"
             id="email"
@@ -24,7 +26,9 @@ import Layout from '../layouts/Layout.astro';
         </div>
 
         <div>
-          <label for="password" class="mb-1 block text-sm font-medium text-slate-700">Contraseña</label>
+          <label for="password" class="mb-1 block text-sm font-medium text-slate-700"
+            >Contraseña</label
+          >
           <input
             type="password"
             id="password"
@@ -68,7 +72,7 @@ import Layout from '../layouts/Layout.astro';
           const res = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+            body: JSON.stringify({ email, password }),
           });
 
           const data = await res.json();

@@ -114,7 +114,7 @@ export default function AdminPanel() {
           description: formData.get('description'),
           achievements: achievements,
           image_url: imageUrl,
-        })
+        }),
       });
 
       if (!res.ok) {
@@ -147,7 +147,7 @@ export default function AdminPanel() {
           name: selectedProvince.name,
           limits_text: limits,
           cantons_list: cantonsArray,
-        })
+        }),
       });
 
       if (!res.ok) {
@@ -318,9 +318,7 @@ export default function AdminPanel() {
                 placeholder="• Construcción del Teatro Nacional&#10;• Abolición del ejército..."
                 className="w-full resize-none rounded-lg border border-slate-300 px-4 py-2 transition-all outline-none focus:border-transparent focus:ring-2 focus:ring-green-500"
               ></textarea>
-              <p className="mt-1 text-xs text-slate-500">
-                Escribe cada logro en una nueva línea.
-              </p>
+              <p className="mt-1 text-xs text-slate-500">Escribe cada logro en una nueva línea.</p>
             </div>
 
             <div>

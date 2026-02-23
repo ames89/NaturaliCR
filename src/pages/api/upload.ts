@@ -8,7 +8,7 @@ async function generateSignature(paramsToSign: Record<string, string>, apiSecret
     .join('&');
 
   const stringToSign = sortedParams + apiSecret;
-  
+
   const encoder = new TextEncoder();
   const data = encoder.encode(stringToSign);
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -39,7 +39,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const file = formData.get('file');
 
     if (!file || !(file instanceof File)) {
-      return new Response(JSON.stringify({ error: 'Archivo inválido o faltante' }), { status: 400 });
+      return new Response(JSON.stringify({ error: 'Archivo inválido o faltante' }), {
+        status: 400,
+      });
     }
 
     const timestamp = Math.round(new Date().getTime() / 1000).toString();
@@ -68,7 +70,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     if (!uploadRes.ok) {
       const errorData = await uploadRes.json();
-      throw new Error((errorData.error && errorData.error.message) || 'Error al subir a Cloudinary');
+      throw new Error(
+        (errorData.error && errorData.error.message) || 'Error al subir a Cloudinary'
+      );
     }
 
     const uploadResult = await uploadRes.json();

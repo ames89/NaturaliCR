@@ -36,13 +36,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const { id, ...updateData } = validationResult.data;
     const { db } = await connectToDatabase();
-    
+
     // Upsert equivalent based on ID
-    await db.collection('provinces').updateOne(
-      { id },
-      { $set: updateData },
-      { upsert: true }
-    );
+    await db.collection('provinces').updateOne({ id }, { $set: updateData }, { upsert: true });
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
   } catch (error: any) {

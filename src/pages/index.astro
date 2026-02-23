@@ -13,7 +13,7 @@ try {
   provinces = await db.collection('provinces').find().toArray();
   events = await db.collection('timeline_events').find().sort({ start_year: 1 }).toArray();
 } catch (e) {
-  console.warn("Could not load data from MongoDB (likely during build):", e);
+  console.warn('Could not load data from MongoDB (likely during build):', e);
 }
 
 const pageTitle = 'NaturaCR - Historia y Geografía de Costa Rica';
@@ -63,12 +63,9 @@ const pageTitle = 'NaturaCR - Historia y Geografía de Costa Rica';
         events && events.length > 0 ? (
           <Timeline client:visible events={events} />
         ) : (
-          <div class="text-center p-12 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-            <p class="text-slate-500 text-lg">No hay eventos registrados aún.</p>
-            <a
-              href="/admin"
-              class="text-green-600 font-semibold hover:underline mt-2 inline-block"
-            >
+          <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-12 text-center">
+            <p class="text-lg text-slate-500">No hay eventos registrados aún.</p>
+            <a href="/admin" class="mt-2 inline-block font-semibold text-green-600 hover:underline">
               Ir al Administrador para agregar eventos
             </a>
           </div>

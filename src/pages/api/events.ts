@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     const { db } = await connectToDatabase();
-    
+
     await db.collection('timeline_events').insertOne(validationResult.data);
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
