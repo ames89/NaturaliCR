@@ -1,6 +1,17 @@
 import type { APIRoute } from 'astro';
 import { connectToDatabase } from '../../lib/mongodb';
 import { verifyToken } from '../../lib/auth';
+import { z } from 'zod';
+
+const eventSchema = z.object({
+  title: z.string(),
+  start_year: z.number(),
+  end_year: z.number().nullable(),
+  category: z.string(),
+  description: z.string(),
+  achievements: z.array(z.string()),
+  image_url: z.string().nullable(),
+});
 
 export const GET: APIRoute = async () => {
   try {
@@ -19,10 +30,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json();
+    const rawBody = await request.json();
+    const validationResult = eventSchema.safeParse(rawBody);
+
+    if (!validationResult.success) {
+      return new Response(JSON.stringify({ error: 'Invalid input' }), { status: 400 });
+    }
+
     const { db } = await connectToDatabase();
     
-    await db.collection('timeline_events').insertOne(body);
+    await db.collection('timeline_events').insertOne(validationResult.data);
 
     return new Response(JSON.stringify({ success: true }), { status: 200 });
   } catch (error: any) {
