@@ -162,7 +162,23 @@ $('z-mas').onclick=()=>vuela({...cam,w:lim(cam.w/1.6)},350);$('z-menos').onclick
 if(document.fullscreenEnabled){const b=$('b-full'),pinta=()=>{const on=!!document.fullscreenElement,t=on?'Salir de pantalla completa':'Pantalla completa';b.title=t;b.setAttribute('aria-label',t);b.querySelector('path').setAttribute('d',on?'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6':'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6')};
  b.hidden=false;pinta();document.addEventListener('fullscreenchange',pinta);b.onclick=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('El navegador no permitió la pantalla completa.'))}
 $('rueda').innerHTML='<circle r="49" fill="#fff"/><circle r="45" fill="#c8102e"/>'+[...Array(12)].map((_,i)=>`<g transform="rotate(${i*30})"><path d="M0-10Q13-26 0-43Q-13-26 0-10" fill="${i%2?'#fff':'#f2a900'}"/><circle cy="-38" r="3" fill="#1550a8" transform="rotate(15)"/></g>`).join('')+'<circle r="10" fill="#1550a8"/><circle r="4" fill="#fff"/>';
-const medida=new ResizeObserver(()=>{const r=svg.getBoundingClientRect(),pri=W===1;if(!r.width||!r.height)return;W=r.width;H=r.height;if(pri)cam=casa();pinta()});medida.observe(svg);
+const medida=new ResizeObserver(()=>{const r=svg.getBoundingClientRect(),pri=W===1;if(!r.width||!r.height)return;const antes=casa().w;W=r.width;H=r.height;if(pri)cam=casa();else cam.w=lim(cam.w*casa().w/antes);pinta()});medida.observe(svg);
+
+/* ---------- barras entre secciones (móvil) ---------- */
+{const SEC=['mapa','panel','linea'].map($),BAR=[0,1].map(i=>$('barra-'+i)),clave='naturalicr:secciones',alto=()=>SEC.map(s=>s.getBoundingClientRect().height);
+ const pon=v=>{v.forEach((q,i)=>document.body.style.setProperty('--s'+i,q+'fr'));const t=v[0]+v[1]+v[2];BAR.forEach((b,i)=>b.setAttribute('aria-valuenow',Math.round((i?v[0]+v[1]:v[0])/t*100)))};
+ const guardaTam=()=>localStorage.setItem(clave,JSON.stringify(alto().map(q=>Math.round(q))));
+ const inicial=()=>{localStorage.removeItem(clave);pon([33,38,29])};
+ // Mueve la barra i dy píxeles; al llegar al mínimo de una sección, empuja a la siguiente.
+ const reparte=(h,i,dy)=>{const v=[...h],min=Math.min(96,(h[0]+h[1]+h[2])*.2),crece=dy>0?i:i+1,orden=dy>0?[1,2].slice(i):[0,1].slice(0,i+1).reverse();let falta=Math.abs(dy);
+  for(const j of orden){const q=Math.min(falta,Math.max(0,v[j]-min));v[j]-=q;v[crece]+=q;falta-=q}pon(v)};
+ BAR.forEach((b,i)=>{let y0=0,h0=null,ult=0,movio=false;
+  b.addEventListener('pointerdown',e=>{if(h0)return;b.setPointerCapture(e.pointerId);y0=e.clientY;h0=alto();movio=false;b.classList.add('mueve')});
+  b.addEventListener('pointermove',e=>{if(!h0||!b.hasPointerCapture(e.pointerId))return;const dy=e.clientY-y0;if(!movio&&Math.abs(dy)<4)return;movio=true;reparte(h0,i,dy)});
+  b.addEventListener('lostpointercapture',()=>{h0=null;b.classList.remove('mueve');if(movio){guardaTam();ult=0}else if(performance.now()-ult<350){inicial();ult=0}else ult=performance.now()});
+  b.addEventListener('keydown',e=>{const d={ArrowUp:-24,ArrowDown:24}[e.key];if(!d)return;e.preventDefault();reparte(alto(),i,d);guardaTam()})});
+ let v=null;try{v=JSON.parse(localStorage.getItem(clave))}catch{}
+ if(Array.isArray(v)&&v.length===3&&v.every(q=>q>=1))pon(v);else inicial()}
 linea();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(vista==='form')leeForm();return JSON.parse(JSON.stringify({sel,vista:prac?'detalle':vista,form}))});
 let guardado=null;const vuelve=d=>{if(d?.vista)guardado=d};if(hot?.ready)hot.ready(vuelve);else vuelve(hot?.data);
