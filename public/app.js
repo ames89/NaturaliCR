@@ -79,13 +79,14 @@ const mueve=d=>{const l=visibles();if(!l.length)return;para();const i=l.findInde
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||vista!=='detalle'||prac)return;if(e.key==='ArrowRight')mueve(1);if(e.key==='ArrowLeft')mueve(-1)});
 
 /* ---------- panel ---------- */
-const P=(h,arriba=true)=>{const p=$('panel');p.innerHTML=`<div class="ent">${h}</div>`;if(arriba)p.scrollTop=0};
+const P=h=>{const p=$('panel');p.innerHTML=`<div class="ent">${h}</div>`;p.scrollTop=0};
 const panel=()=>{
  if(prac)return;if(vista==='form')return pForm();if(vista==='resumen')return pRes();
  if(fallo&&!evs.length)return P(`<h2>No se pudo abrir tu base de datos</h2><p>${esc(fallo)}</p>`);
  if(!listo)return P('<p class="mut">Cargando tus eventos…</p>');
  const l=visibles(),e=evs.find(q=>q.id===sel);
  if(!evs.length){P('<h2>Tu línea de tiempo empieza aquí</h2><p>Lee una sección del resumen y agrega lo que ocurrió: qué, cuándo y dónde. Cada evento aparecerá en la línea de tiempo y en el mapa.</p><div class="fila"><button class="pri" id="v-add">Agregar mi primer evento</button><button id="v-res">Elegir del resumen</button></div>');$('v-add').onclick=()=>abre();$('v-res').onclick=()=>$('b-res').onclick();return}
+ if(vista==='temporal')return pTemporal();
  if(!e){P('<h2>Elige un evento</h2><p>Toca uno en la línea de tiempo o en el mapa, o pulsa Reproducir para recorrerlos en orden.</p>');return}
  const i=l.indexOf(e);
  P(`<span class="tipo" style="background:${tipo(e)[1]}">${tipo(e)[0]}</span><h2>${esc(e.t)}</h2><p class="fecha">${esc(fecha(e))}</p><p><strong>${esc(e.amb==='pais'?'En todo el país':e.l||'Lugar marcado en el mapa')}</strong></p>${e.r?`<p>${esc(e.r)}</p>`:''}${e.n?`<p class="nota">${esc(e.n)}</p>`:''}${e.p?`<p class="mut">Página ${esc(e.p)} del resumen</p>`:''}
@@ -134,9 +135,13 @@ const valida=f=>{const per=f.per;delete f.per;if(!f.t)return'Escribe qué ocurri
  for(const s of['','2']){const a=f['a'+s],m=f['m'+s],d=f['d'+s];if(a==null)continue;if(a>new Date().getFullYear()+10)return'Revisa el año.';if(d!=null&&!m)return'Elige el mes para ese día.';if(d!=null&&(d<1||d>new Date(2000,m,0).getDate()))return'Ese día no existe en ese mes.'}
  if(f.a2!=null&&fin(f)<ini(f))return'El final no puede ser anterior al inicio.';if(f.amb==='punto'&&f.lat==null)return'Marca el lugar: elígelo de la lista o toca el mapa.';return''};
 
-const pRes=(arriba=true)=>{const ya=new Set(evs.map(e=>e.src));P(`<h2>Eventos del resumen</h2><p>Encontré ${CATALOGO.length} fechas en el PDF. Cuando leas una, tócala: se abre el formulario ya lleno para que lo revises y lo guardes con tus palabras.</p>`+ERAS.map(([n,a,b])=>{const l=CATALOGO.filter(e=>ini(e)>=a&&ini(e)<b).sort((p,q)=>ini(p)-ini(q));return`<h3>${n}</h3>`+l.map(e=>`<button class="sug ${ya.has(e.id)?'ya':''}" data-c="${e.id}" ${ya.has(e.id)?'disabled':''}><b>${esc(anio(e.a))}</b><span>${esc(e.t)}<br><span class="mut">${ya.has(e.id)?'Ya está en tu línea':'Página '+e.p+(e.n?', con aviso':'')}</span></span></button>`).join('')}).join(''),arriba)};
+const pRes=()=>{const ya=new Set(evs.map(e=>e.src));P(`<h2>Eventos del resumen</h2><p>Encontré ${CATALOGO.length} fechas en el PDF. Cuando leas una, tócala: se abre el formulario ya lleno para que lo revises y lo guardes con tus palabras.</p>`+ERAS.map(([n,a,b])=>{const l=CATALOGO.filter(e=>ini(e)>=a&&ini(e)<b).sort((p,q)=>ini(p)-ini(q));return`<h3>${n}</h3>`+l.map(e=>`<button class="sug ${ya.has(e.id)?'ya':''}" data-c="${e.id}" ${ya.has(e.id)?'disabled':''}><b>${esc(anio(e.a))}</b><span>${esc(e.t)}<br><span class="mut">${ya.has(e.id)?'Ya está en tu línea':'Página '+e.p+(e.n?', con aviso':'')}</span></span></button>`).join('')}).join(''))};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const{id,...c}=CATALOGO.find(q=>q.id===b.dataset.c);abre({...c,src:id})}});
-$('b-res').onclick=()=>{para();if(prac)salePrac();vista='resumen';form=null;aviso('');$('ruta').removeAttribute('d');panel();pines();vuela(casa())};
+// Todos los eventos guardados, en orden de fecha y agrupados por época.
+const pTemporal=()=>{const l=orden();P(`<h2>Línea temporal</h2><p>${l.length===1?'Tu evento guardado':`Tus ${l.length} eventos guardados, en orden de fecha`}. Toca uno para verlo en el mapa.</p>`+ERAS.map(([n,a,b])=>{const g=l.filter(e=>ini(e)>=a&&ini(e)<b);return g.length?`<h3>${n}</h3>`+g.map(e=>`<button class="sug" data-ev="${esc(e.id)}"><b>${esc(corto(e))}</b><span>${esc(e.t)}<br><span class="mut">${esc([e.m||e.m2?fecha(e):e.ca?'Fecha aproximada':'',e.amb==='pais'?'En todo el país':e.l,e.dom?'Aprendido':''].filter(Boolean).join(' · '))}</span></span></button>`).join(''):''}).join(''))};
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(!visibles().some(q=>q.id===b.dataset.ev))$('buscar-tl').value=$('filtro-tl').value='';elige(b.dataset.ev)});
+const abreLista=v=>{para();if(prac)salePrac();vista=v;form=null;aviso('');$('ruta').removeAttribute('d');panel();pines();vuela(casa())};
+$('b-res').onclick=()=>abreLista('resumen');$('b-tem').onclick=()=>abreLista('temporal');
 $('b-add').onclick=()=>abre();
 
 /* ---------- práctica ---------- */
@@ -184,7 +189,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(vista==='form')leeForm();re
 let guardado=null;const vuelve=d=>{if(d?.vista)guardado=d};if(hot?.ready)hot.ready(vuelve);else vuelve(hot?.data);
 const datos=s=>{const pri=!listo&&(!s.metadata.fromCache||s.docs.length);evs=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>Number.isFinite(e.a)&&e.a&&typeof e.t==='string');
  if(pri){listo=true;if(guardado?.vista==='form'&&guardado.form){sel=guardado.sel;linea();abre(guardado.form);return}const p=evs.find(e=>e.id===guardado?.sel)||orden()[0];if(vista==='detalle'){if(p)elige(p.id);else{linea();panel()}return}}
- if(sel&&!evs.some(e=>e.id===sel))sel=null;linea();if(prac||vista==='form')return;pines();if(vista==='resumen'){const y=$('panel').scrollTop;pRes(false);$('panel').scrollTop=y}else if(!tocando)panel()};
+ if(sel&&!evs.some(e=>e.id===sel))sel=null;linea();if(prac||vista==='form')return;pines();if(vista==='resumen'||vista==='temporal'){const y=$('panel').scrollTop;panel();$('panel').scrollTop=y}else if(!tocando)panel()};
 (async()=>{const espera=setTimeout(()=>{if(!listo){fallo='La conexión está tardando. Tus eventos aparecerán aquí en cuanto responda.';panel()}},10000);
  let db=null;try{db=window.claude?await window.claude.use?.('db'):await window.abreAlmacen()}catch(e){console.error(e)}if(!db){clearTimeout(espera);listo=true;fallo='Revisa tu conexión y vuelve a abrir la página.';panel();return}
  col=db.collection('eventos');col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(espera);fallo=''}datos(s)},()=>{clearTimeout(espera);listo=true;col=null;fallo='Se perdió la conexión con la base de datos. Vuelve a abrir la página.';panel();toast(fallo)})})();
