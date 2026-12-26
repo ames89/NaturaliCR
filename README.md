@@ -1,46 +1,28 @@
-# Astro Starter Kit: Basics
+# NaturaliCR
+
+Línea de tiempo interactiva con mapa de Costa Rica para estudiar para el examen de naturalización.
+
+## Abrirla
+
+No hay nada que instalar ni compilar. Desde esta carpeta:
 
 ```sh
-npm create astro@latest -- --template basics
+python3 -m http.server 8000
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Luego abre <http://localhost:8000>.
 
-## 🚀 Project Structure
+## Dónde se guardan los eventos
 
-Inside of your Astro project, you'll see the following folders and files:
+- En la página de claude.ai: en la base de datos de esa página.
+- En cualquier otro lugar: en el navegador (`localStorage`). Las dos copias no se sincronizan.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Archivos
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Archivo | Contenido |
+| --- | --- |
+| `index.html` | Estructura y estilos |
+| `app.js` | Mapa, línea de tiempo, formulario y práctica |
+| `catalogo.js` | Lugares conocidos y eventos sugeridos del resumen |
+| `mapa.js` | Trazos del mapa (Natural Earth, dominio público) |
+| `almacen-local.js` | Guardado en el navegador fuera de claude.ai |
