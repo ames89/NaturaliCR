@@ -159,6 +159,8 @@ window.avisa=toast;
 $('filtro-tl').innerHTML='<option value="">Todos los tipos</option>'+Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('buscar-tl').oninput=$('filtro-tl').onchange=()=>{para();linea();if(vista==='detalle'){pines();panel()}};
 $('z-mas').onclick=()=>vuela({...cam,w:lim(cam.w/1.6)},350);$('z-menos').onclick=()=>vuela({...cam,w:lim(cam.w*1.6)},350);$('z-casa').onclick=()=>vuela(casa(),700);
+if(document.fullscreenEnabled){const b=$('b-full'),pinta=()=>{const on=!!document.fullscreenElement,t=on?'Salir de pantalla completa':'Pantalla completa';b.title=t;b.setAttribute('aria-label',t);b.querySelector('path').setAttribute('d',on?'M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6':'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6')};
+ b.hidden=false;pinta();document.addEventListener('fullscreenchange',pinta);b.onclick=()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('El navegador no permitió la pantalla completa.'))}
 $('rueda').innerHTML='<circle r="49" fill="#fff"/><circle r="45" fill="#c8102e"/>'+[...Array(12)].map((_,i)=>`<g transform="rotate(${i*30})"><path d="M0-10Q13-26 0-43Q-13-26 0-10" fill="${i%2?'#fff':'#f2a900'}"/><circle cy="-38" r="3" fill="#1550a8" transform="rotate(15)"/></g>`).join('')+'<circle r="10" fill="#1550a8"/><circle r="4" fill="#fff"/>';
 const medida=new ResizeObserver(()=>{const r=svg.getBoundingClientRect(),pri=W===1;if(!r.width||!r.height)return;W=r.width;H=r.height;if(pri)cam=casa();pinta()});medida.observe(svg);
 linea();
