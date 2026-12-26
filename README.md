@@ -7,7 +7,7 @@ Línea de tiempo interactiva con mapa de Costa Rica para estudiar para el examen
 No hay nada que instalar ni compilar. Desde esta carpeta:
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 -d public
 ```
 
 Luego abre <http://localhost:8000>.
@@ -17,7 +17,13 @@ Luego abre <http://localhost:8000>.
 - En la página de claude.ai: en la base de datos de esa página.
 - En cualquier otro lugar: en el navegador (`localStorage`). Las dos copias no se sincronizan.
 
+## Publicación
+
+Cloudflare publica la carpeta `public/` según `wrangler.jsonc`.
+
 ## Archivos
+
+En `public/`:
 
 | Archivo | Contenido |
 | --- | --- |

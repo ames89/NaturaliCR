@@ -1,0 +1,6 @@
+{
+  "name": "naturalicr",
+  "compatibility_date": "2026-02-21",
+  // Sitio estático: solo se publica lo que está en public/
+  "assets": { "directory": "./public" }
+}
