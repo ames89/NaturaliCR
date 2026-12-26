@@ -8,7 +8,7 @@ window.abreAlmacen=async()=>{
  const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
  await auth.authStateReady();
  const uid=auth.currentUser?.uid,b=document.getElementById('b-cuenta');
- b.textContent=uid?'Salir':'Iniciar sesión';b.title=uid?'Sesión de '+auth.currentUser.email:'Inicia sesión con Google para guardar tus eventos en la nube';b.hidden=false;
+ b.textContent=uid?'Cerrar sesión':'Iniciar sesión';b.title=uid?'Sesión de '+auth.currentUser.email:'Inicia sesión con Google para guardar tus eventos en la nube';b.hidden=false;
  b.onclick=async()=>{try{if(uid)await A.signOut(auth);else await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
   catch(e){if(!/popup-closed|cancelled-popup/.test(e.code)){console.error(e);window.avisa?.('No se pudo iniciar sesión: '+e.code)}}};
  A.onAuthStateChanged(auth,u=>{if(u?.uid!==uid)location.reload()});
