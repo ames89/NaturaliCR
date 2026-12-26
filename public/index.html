@@ -19,7 +19,8 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px
 header h1{font:700 27px/1 var(--head);margin:0 auto 0 4px}
 header button{white-space:nowrap;min-width:max-content}claude-share{--claude-color:#fff;--claude-background:transparent}
 header button:not(.pri){background:#ffffff26;color:#fff}
-#b-full svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#menu{display:contents}#b-menu{display:none}
+#b-full svg,#b-menu svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #rueda{width:38px;height:38px;flex:none}
 .play #rueda{animation:gira 5s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 #mapa{position:relative;background:var(--sea);overflow:hidden}
@@ -56,6 +57,7 @@ textarea{min-height:104px;resize:vertical}
 .err{color:light-dark(#b00020,#ff9aa8);font-weight:600}
 .sug{display:grid;grid-template-columns:74px 1fr;gap:8px;width:100%;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:9px 0;font-weight:500;line-height:1.3}
 .sug b{font:600 17px/1.25 var(--head);color:var(--mut)}.sug.ya{opacity:.5}
+.sabe{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#167a45;color:#fff;font:700 12px/1 Barlow,sans-serif;vertical-align:1px;margin-left:2px}
 .hito{border-top:1px solid var(--line);padding-bottom:9px}.hito .sug{border-top:0;padding-bottom:2px}
 .desc{display:flex;align-items:center;gap:8px;margin-left:82px;font-size:15px;line-height:1.4}.desc span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .desc.abierta:not(.mide){display:block}.desc.abierta:not(.mide) span{display:block;white-space:pre-line;overflow-wrap:break-word}.desc.mide button{display:none}
@@ -86,13 +88,17 @@ textarea{min-height:104px;resize:vertical}
 .barra::before{content:'';position:absolute;inset:-10px 0}.barra::after{content:'';width:44px;height:4px;border-radius:2px;background:var(--mut);transition:width .2s,background .2s}
 .barra.mueve::after{width:84px;background:var(--red)}.barra:focus-visible{outline-offset:-3px}
 #linea{display:flex;flex-direction:column;border-top:0;overflow:hidden}.tools{flex:none}
-header{padding:6px 12px;gap:6px}header h1{font-size:22px;flex:1 1 calc(100% - 130px)}#rueda{width:30px;height:30px}header button{flex:1;padding:0 8px;font-size:15px;min-height:44px}#scr{flex:1;max-height:none}.tools{padding:6px 12px}.tools .mut{display:none}.tools input,.tools select{max-width:none;flex:1}#panel{padding:12px 16px 20px}#panel h2{font-size:27px}.zoom{grid-auto-flow:column;top:8px;right:8px}#aviso{top:auto;bottom:8px;left:8px;max-width:75%;font-size:14px}#anio{font-size:34px;top:10px;bottom:auto;left:12px}}
+header{padding:6px 12px;gap:8px;flex-wrap:nowrap;position:relative;z-index:5}header h1{font-size:min(22px,5.2vw);flex:1;margin-left:0}#rueda{width:30px;height:30px}header button{padding:0 10px;font-size:15px}#b-menu{display:block;width:44px;min-width:44px;padding:0;flex:none}
+#menu{display:none;position:absolute;right:12px;top:calc(100% + 4px);min-width:210px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}#menu.abierto{display:grid}
+#menu button{background:none;color:var(--ink);text-align:left;font-size:16px;padding:0 12px}#menu button:active{background:var(--soft)}#b-cuenta{order:1}
+.play #menu,.practica #menu{display:block;position:static;min-width:0;padding:0;border:0;background:none;box-shadow:none}.play #menu button:not(#b-play),.practica #menu button:not(#b-prac),.play #b-menu,.practica #b-menu,.play #b-add,.practica #b-add{display:none}.play #b-play,.practica #b-prac{background:#ffffff26!important;color:#fff!important}
+#scr{flex:1;max-height:none}.tools{padding:6px 12px}.tools .mut{display:none}.tools input,.tools select{max-width:none;flex:1}#panel{padding:12px 16px 20px}#panel h2{font-size:27px}.zoom{grid-auto-flow:column;top:8px;right:8px}#aviso{top:auto;bottom:8px;left:8px;max-width:75%;font-size:14px}#anio{font-size:34px;top:10px;bottom:auto;left:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header>
 <svg id="rueda" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
 <h1>Historia tica en el mapa</h1>
-<claude-share></claude-share><button id="b-cuenta" hidden></button><button id="b-play">Reproducir</button><button id="b-prac">Practicar</button><button id="b-res">Del resumen</button><button id="b-tem">Línea temporal</button><button id="b-add" class="pri">Agregar</button>
+<claude-share></claude-share><nav id="menu" aria-label="Menú"><button id="b-cuenta" hidden></button><button id="b-play">Reproducir</button><button id="b-prac">Practicar</button><button id="b-res">Del resumen</button><button id="b-tem">Línea temporal</button></nav><button id="b-add" class="pri">Agregar</button><button id="b-menu" aria-label="Abrir menú" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <main id="mapa"><svg id="svg" role="application" aria-label="Mapa de Costa Rica"><g id="base"></g><path id="ruta" pathLength="1"/><g id="textos"></g><g id="pines"></g></svg>
 <div id="anio" aria-hidden="true"></div><div id="aviso" role="status" hidden></div>
