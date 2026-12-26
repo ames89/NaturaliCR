@@ -12,6 +12,8 @@ const fecha=e=>(e.ca?'Hacia ':'')+f1(e.a,e.m,e.d)+(e.a2!=null?' – '+f1(e.a2,e.
 const corto=e=>e.a2!=null&&e.a2!==e.a?anio(e.a)+'–'+anio(e.a2):anio(e.a);
 
 let evs=[],listo=false,col=null,fallo='',sel=null,vista='detalle',form=null,tocando=null,prac=null,borrado=null,previo=null;
+// Línea temporal: si el detalle se abrió desde la lista, dónde iba el desplazamiento y qué descripciones están abiertas.
+const temporal={vuelve:false,y:0,abiertas:new Set()};
 const orden=()=>[...evs].sort((a,b)=>ini(a)-ini(b)||(a.t<b.t?-1:1));
 const visibles=()=>{const q=$('buscar-tl').value.trim().toLowerCase(),k=$('filtro-tl').value;return orden().filter(e=>(!k||e.k===k)&&(!q||(e.t+' '+(e.l||'')+' '+(e.r||'')+' '+e.a).toLowerCase().includes(q)))};
 
@@ -89,10 +91,11 @@ const panel=()=>{
  if(vista==='temporal')return pTemporal();
  if(!e){P('<h2>Elige un evento</h2><p>Toca uno en la línea de tiempo o en el mapa, o pulsa Reproducir para recorrerlos en orden.</p>');return}
  const i=l.indexOf(e);
- P(`<span class="tipo" style="background:${tipo(e)[1]}">${tipo(e)[0]}</span><h2>${esc(e.t)}</h2><p class="fecha">${esc(fecha(e))}</p><p><strong>${esc(e.amb==='pais'?'En todo el país':e.l||'Lugar marcado en el mapa')}</strong></p>${e.r?`<p>${esc(e.r)}</p>`:''}${e.n?`<p class="nota">${esc(e.n)}</p>`:''}${e.p?`<p class="mut">Página ${esc(e.p)} del resumen</p>`:''}
+ P(`${temporal.vuelve?'<button id="d-vol" class="volver">‹ Línea temporal</button>':''}<span class="tipo" style="background:${tipo(e)[1]}">${tipo(e)[0]}</span><h2>${esc(e.t)}</h2><p class="fecha">${esc(fecha(e))}</p><p><strong>${esc(e.amb==='pais'?'En todo el país':e.l||'Lugar marcado en el mapa')}</strong></p>${e.r?`<p>${esc(e.r)}</p>`:''}${e.n?`<p class="nota">${esc(e.n)}</p>`:''}${e.p?`<p class="mut">Página ${esc(e.p)} del resumen</p>`:''}
  <div class="fila"><button id="d-ant" ${i<=0?'disabled':''}>Anterior</button><button id="d-sig" ${i<0||i>=l.length-1?'disabled':''}>Siguiente</button></div>
  <label class="ck"><input type="checkbox" id="d-dom" ${e.dom?'checked':''}>Ya me lo sé</label>
  <div class="fila"><button id="d-ed">Editar</button><button id="d-bo">Borrar</button></div>`);
+ if($('d-vol'))$('d-vol').onclick=()=>{abreLista('temporal');$('panel').scrollTop=temporal.y;[...document.querySelectorAll('[data-ev]')].find(b=>b.dataset.ev===sel)?.focus({preventScroll:true})};
  $('d-ant').onclick=()=>mueve(-1);$('d-sig').onclick=()=>mueve(1);$('d-ed').onclick=()=>{para();abre(e)};
  $('d-dom').onchange=v=>guarda({...e,dom:v.target.checked});
  $('d-bo').onclick=async()=>{para();borrado=e;const sig=l[i+1]||l[i-1];if(await escribe(()=>col.doc(e.id).delete())){evs=evs.filter(q=>q.id!==e.id);sel=null;if(sig)elige(sig.id);else refresca();toast('Evento borrado.','Deshacer',()=>guarda(borrado).then(()=>elige(borrado.id)))}}};
@@ -138,15 +141,21 @@ const valida=f=>{const per=f.per;delete f.per;if(!f.t)return'Escribe qué ocurri
 const pRes=()=>{const ya=new Set(evs.map(e=>e.src));P(`<h2>Eventos del resumen</h2><p>Encontré ${CATALOGO.length} fechas en el PDF. Cuando leas una, tócala: se abre el formulario ya lleno para que lo revises y lo guardes con tus palabras.</p>`+ERAS.map(([n,a,b])=>{const l=CATALOGO.filter(e=>ini(e)>=a&&ini(e)<b).sort((p,q)=>ini(p)-ini(q));return`<h3>${n}</h3>`+l.map(e=>`<button class="sug ${ya.has(e.id)?'ya':''}" data-c="${e.id}" ${ya.has(e.id)?'disabled':''}><b>${esc(anio(e.a))}</b><span>${esc(e.t)}<br><span class="mut">${ya.has(e.id)?'Ya está en tu línea':'Página '+e.p+(e.n?', con aviso':'')}</span></span></button>`).join('')}).join(''))};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){const{id,...c}=CATALOGO.find(q=>q.id===b.dataset.c);abre({...c,src:id})}});
 // Todos los eventos guardados, en orden de fecha y agrupados por época.
-const pTemporal=()=>{const l=orden();P(`<h2>Línea temporal</h2><p>${l.length===1?'Tu evento guardado':`Tus ${l.length} eventos guardados, en orden de fecha`}. Toca uno para verlo en el mapa.</p>`+ERAS.map(([n,a,b])=>{const g=l.filter(e=>ini(e)>=a&&ini(e)<b);return g.length?`<h3>${n}</h3>`+g.map(e=>`<button class="sug" data-ev="${esc(e.id)}"><b>${esc(corto(e))}</b><span>${esc(e.t)}<br><span class="mut">${esc([e.m||e.m2?fecha(e):e.ca?'Fecha aproximada':'',e.amb==='pais'?'En todo el país':e.l,e.dom?'Aprendido':''].filter(Boolean).join(' · '))}</span></span></button>`).join(''):''}).join(''))};
-$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(!visibles().some(q=>q.id===b.dataset.ev))$('buscar-tl').value=$('filtro-tl').value='';elige(b.dataset.ev)});
-const abreLista=v=>{para();if(prac)salePrac();vista=v;form=null;aviso('');$('ruta').removeAttribute('d');panel();pines();vuela(casa())};
+const pTemporal=()=>{const l=orden();P(`<h2>Línea temporal</h2><p>${l.length===1?'Tu evento guardado':`Tus ${l.length} eventos guardados, en orden de fecha`}. Toca uno para verlo en el mapa.</p>`+ERAS.map(([n,a,b])=>{const g=l.filter(e=>ini(e)>=a&&ini(e)<b);return g.length?`<h3>${n}</h3>`+g.map(e=>`<div class="hito"><button class="sug" data-ev="${esc(e.id)}"><b>${esc(corto(e))}</b><span>${esc(e.t)}<br><span class="mut">${esc([e.m||e.m2?fecha(e):e.ca?'Fecha aproximada':'',e.amb==='pais'?'En todo el país':e.l,e.dom?'Aprendido':''].filter(Boolean).join(' · '))}</span></span></button>${e.r?`<div class="desc ${temporal.abiertas.has(e.id)?'abierta':''}"><span id="r-${esc(e.id)}">${esc(e.r)}</span><button data-mas="${esc(e.id)}" aria-controls="r-${esc(e.id)}"></button></div>`:''}</div>`).join(''):''}).join(''));mideDesc()};
+// «Ver más» solo aparece si la descripción no cabe en una línea.
+const mideDesc=()=>{const l=[...document.querySelectorAll('.desc')];for(const d of l)d.classList.add('mide');const corta=l.map(d=>d.firstChild.scrollWidth>d.firstChild.clientWidth);
+ l.forEach((d,i)=>{const b=d.lastChild,ab=d.classList.contains('abierta');d.classList.remove('mide');b.hidden=!corta[i];b.textContent=ab?'Ver menos':'Ver más';b.setAttribute('aria-expanded',ab)})};
+{let w=0;new ResizeObserver(([q])=>{if(q.contentRect.width!==w){w=q.contentRect.width;mideDesc()}}).observe($('panel'))}
+document.fonts?.ready.then(()=>mideDesc());
+$('panel').addEventListener('click',e=>{const m=e.target.closest('[data-mas]');if(m){const id=m.dataset.mas,ab=m.parentNode.classList.toggle('abierta');temporal.abiertas[ab?'add':'delete'](id);m.textContent=ab?'Ver menos':'Ver más';m.setAttribute('aria-expanded',ab);return}
+ const b=e.target.closest('[data-ev]');if(!b)return;temporal.vuelve=true;temporal.y=$('panel').scrollTop;if(!visibles().some(q=>q.id===b.dataset.ev))$('buscar-tl').value=$('filtro-tl').value='';elige(b.dataset.ev)});
+const abreLista=v=>{temporal.vuelve=false;para();if(prac)salePrac();vista=v;form=null;aviso('');$('ruta').removeAttribute('d');panel();pines();vuela(casa())};
 $('b-res').onclick=()=>abreLista('resumen');$('b-tem').onclick=()=>abreLista('temporal');
 $('b-add').onclick=()=>abre();
 
 /* ---------- práctica ---------- */
 const mezcla=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
-$('b-prac').onclick=()=>{if(prac)return salePrac();para();if(evs.length<3)return toast('Agrega al menos 3 eventos para practicar.');const m=mezcla(evs);prac={mazo:[...m.filter(e=>!e.dom),...m.filter(e=>e.dom)].slice(0,10),i:-1,ok:0,tot:0};document.body.classList.add('practica');$('b-prac').textContent='Salir';vista='practica';form=null;$('ruta').removeAttribute('d');$('anio').textContent='';sigue()};
+$('b-prac').onclick=()=>{if(prac)return salePrac();para();temporal.vuelve=false;if(evs.length<3)return toast('Agrega al menos 3 eventos para practicar.');const m=mezcla(evs);prac={mazo:[...m.filter(e=>!e.dom),...m.filter(e=>e.dom)].slice(0,10),i:-1,ok:0,tot:0};document.body.classList.add('practica');$('b-prac').textContent='Salir';vista='practica';form=null;$('ruta').removeAttribute('d');$('anio').textContent='';sigue()};
 const salePrac=()=>{prac=null;document.body.classList.remove('practica');$('b-prac').textContent='Practicar';vista='detalle';aviso('');linea();panel();pines();vuela(casa())};
 const sigue=()=>{prac.i++;const e=prac.mazo[prac.i];prac.marca=null;prac.fase='cuando';prac.e=e;aviso('');vuela(casa());
  if(!e){prac.fase='';pines();P(`<h2>${prac.ok} de ${prac.tot} respuestas correctas</h2><p>Los eventos que acertaste por completo quedaron marcados como aprendidos. En la próxima ronda saldrán primero los demás.</p><div class="fila"><button id="p-sal">Terminar</button><button class="pri" id="p-otra">Otra ronda</button></div>`);$('p-sal').onclick=salePrac;$('p-otra').onclick=()=>{salePrac();$('b-prac').onclick()};return}
