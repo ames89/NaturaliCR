@@ -155,6 +155,7 @@ const revela=()=>{const e=prac.e;prac.fase='fin';if(e.amb==='punto'){if(prac.okL
 
 /* ---------- utilidades y arranque ---------- */
 let tt;const toast=(s,b,f)=>{const t=$('toast');clearTimeout(tt);t.textContent=s;if(b){const x=document.createElement('button');x.id='t-accion';x.textContent=b;x.onclick=()=>{t.hidden=true;f()};t.append(x)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,b?9000:3500)};
+window.avisa=toast;
 $('filtro-tl').innerHTML='<option value="">Todos los tipos</option>'+Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('buscar-tl').oninput=$('filtro-tl').onchange=()=>{para();linea();if(vista==='detalle'){pines();panel()}};
 $('z-mas').onclick=()=>vuela({...cam,w:lim(cam.w/1.6)},350);$('z-menos').onclick=()=>vuela({...cam,w:lim(cam.w*1.6)},350);$('z-casa').onclick=()=>vuela(casa(),700);
@@ -167,6 +168,6 @@ const datos=s=>{const pri=!listo&&(!s.metadata.fromCache||s.docs.length);evs=s.d
  if(pri){listo=true;if(guardado?.vista==='form'&&guardado.form){sel=guardado.sel;linea();abre(guardado.form);return}const p=evs.find(e=>e.id===guardado?.sel)||orden()[0];if(vista==='detalle'){if(p)elige(p.id);else{linea();panel()}return}}
  if(sel&&!evs.some(e=>e.id===sel))sel=null;linea();if(prac||vista==='form')return;pines();if(vista==='resumen'){const y=$('panel').scrollTop;pRes(false);$('panel').scrollTop=y}else if(!tocando)panel()};
 (async()=>{const espera=setTimeout(()=>{if(!listo){fallo='La conexión está tardando. Tus eventos aparecerán aquí en cuanto responda.';panel()}},10000);
- const db=window.claude?await window.claude.use?.('db'):window.almacenLocal;if(!db){clearTimeout(espera);listo=true;fallo='Abre esta página desde claude.ai con tu sesión iniciada para ver y guardar tus eventos.';panel();return}
+ let db=null;try{db=window.claude?await window.claude.use?.('db'):await window.abreAlmacen()}catch(e){console.error(e)}if(!db){clearTimeout(espera);listo=true;fallo='Revisa tu conexión y vuelve a abrir la página.';panel();return}
  col=db.collection('eventos');col.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(espera);fallo=''}datos(s)},()=>{clearTimeout(espera);listo=true;col=null;fallo='Se perdió la conexión con la base de datos. Vuelve a abrir la página.';panel();toast(fallo)})})();
 }

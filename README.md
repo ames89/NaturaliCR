@@ -14,12 +14,19 @@ Luego abre <http://localhost:8000>.
 
 ## Dónde se guardan los eventos
 
-- En la página de claude.ai: en la base de datos de esa página.
-- En cualquier otro lugar: en el navegador (`localStorage`). Las dos copias no se sincronizan.
+- Al entrar con Google: en Firestore, con copia en el navegador. Cada persona ve solo los suyos.
+- Sin entrar, o sin Firebase configurado: solo en el navegador (`localStorage`). Al entrar pasan a la cuenta.
+
+## Configurar Firebase (una sola vez, plan gratuito Spark)
+
+1. Crea un proyecto en <https://console.firebase.google.com> y agrega una app web.
+2. En **Authentication**, activa el acceso con Google y agrega `ames89.github.io` a los dominios autorizados.
+3. En **Firestore Database**, crea la base en modo producción, pega `firestore.rules` en la pestaña **Reglas** y publícalas.
+4. Copia el objeto `firebaseConfig` de la app web en `public/firebase-config.js`.
 
 ## Publicación
 
-Cloudflare publica la carpeta `public/` según `wrangler.jsonc`.
+Cada cambio en `main` publica `public/` en <https://ames89.github.io/NaturaliCR/> con `.github/workflows/pages.yml`. En **Settings > Pages**, el origen debe ser **GitHub Actions**.
 
 ## Archivos
 
@@ -31,4 +38,6 @@ En `public/`:
 | `app.js` | Mapa, línea de tiempo, formulario y práctica |
 | `catalogo.js` | Lugares conocidos y eventos sugeridos del resumen |
 | `mapa.js` | Trazos del mapa (Natural Earth, dominio público) |
-| `almacen-local.js` | Guardado en el navegador fuera de claude.ai |
+| `almacen-local.js` | Guardado en el navegador, sin sesión |
+| `nube.js` | Inicio de sesión y guardado en Firestore |
+| `firebase-config.js` | Datos de tu proyecto de Firebase |

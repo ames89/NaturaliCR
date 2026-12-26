@@ -1,4 +1,4 @@
-// Base de datos para cuando la página se abre fuera de claude.ai: guarda los eventos en este navegador.
+// Guarda los eventos en este navegador cuando no hay sesión iniciada en la nube.
 // Imita la parte de la base de claude.ai que usa app.js: collection().doc().set/delete y onSnapshot.
 window.almacenLocal={collection(nombre){
  const clave='naturalicr:'+nombre,oyentes=new Set();

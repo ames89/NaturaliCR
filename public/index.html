@@ -80,7 +80,7 @@ textarea{min-height:104px;resize:vertical}
 <header>
 <svg id="rueda" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
 <h1>Historia tica en el mapa</h1>
-<claude-share></claude-share><button id="b-play">Reproducir</button><button id="b-prac">Practicar</button><button id="b-res">Del resumen</button><button id="b-add" class="pri">Agregar</button>
+<claude-share></claude-share><button id="b-cuenta" hidden></button><button id="b-play">Reproducir</button><button id="b-prac">Practicar</button><button id="b-res">Del resumen</button><button id="b-add" class="pri">Agregar</button>
 </header>
 <main id="mapa"><svg id="svg" role="application" aria-label="Mapa de Costa Rica"><g id="base"></g><path id="ruta" pathLength="1"/><g id="textos"></g><g id="pines"></g></svg>
 <div id="anio" aria-hidden="true"></div><div id="aviso" role="status" hidden></div>
@@ -88,5 +88,5 @@ textarea{min-height:104px;resize:vertical}
 <aside id="panel" aria-live="polite"><p class="mut">Cargando tus eventos…</p></aside>
 <section id="linea" aria-label="Línea de tiempo"><div class="tools"><input id="buscar-tl" type="search" placeholder="Buscar evento" aria-label="Buscar evento"><select id="filtro-tl" aria-label="Filtrar por tipo"></select><span class="mut" id="cuenta"></span></div><div id="scr"><div id="tl"></div></div></section>
 <div id="toast" role="status" hidden></div>
-<script src="mapa.js"></script><script src="catalogo.js"></script><script src="almacen-local.js"></script><script src="app.js"></script>
+<script src="mapa.js"></script><script src="catalogo.js"></script><script src="almacen-local.js"></script><script src="firebase-config.js"></script><script src="nube.js"></script><script src="app.js"></script>
 </body></html>
