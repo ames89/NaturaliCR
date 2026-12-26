@@ -19,6 +19,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px
 header h1{font:700 27px/1 var(--head);margin:0 auto 0 4px}
 header button{white-space:nowrap;min-width:max-content}claude-share{--claude-color:#fff;--claude-background:transparent}
 header button:not(.pri){background:#ffffff26;color:#fff}
+#b-full svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 #rueda{width:38px;height:38px;flex:none}
 .play #rueda{animation:gira 5s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 #mapa{position:relative;background:var(--sea);overflow:hidden}
@@ -84,7 +85,7 @@ textarea{min-height:104px;resize:vertical}
 </header>
 <main id="mapa"><svg id="svg" role="application" aria-label="Mapa de Costa Rica"><g id="base"></g><path id="ruta" pathLength="1"/><g id="textos"></g><g id="pines"></g></svg>
 <div id="anio" aria-hidden="true"></div><div id="aviso" role="status" hidden></div>
-<div class="zoom"><button id="z-mas" aria-label="Acercar">+</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-casa" aria-label="Ver todo el país">⌂</button></div></main>
+<div class="zoom"><button id="b-full" aria-label="Pantalla completa" title="Pantalla completa" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><button id="z-mas" aria-label="Acercar">+</button><button id="z-menos" aria-label="Alejar">−</button><button id="z-casa" aria-label="Ver todo el país">⌂</button></div></main>
 <aside id="panel" aria-live="polite"><p class="mut">Cargando tus eventos…</p></aside>
 <section id="linea" aria-label="Línea de tiempo"><div class="tools"><input id="buscar-tl" type="search" placeholder="Buscar evento" aria-label="Buscar evento"><select id="filtro-tl" aria-label="Filtrar por tipo"></select><span class="mut" id="cuenta"></span></div><div id="scr"><div id="tl"></div></div></section>
 <div id="toast" role="status" hidden></div>
