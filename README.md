@@ -1,46 +1,43 @@
-# Astro Starter Kit: Basics
+# NaturaliCR
+
+Línea de tiempo interactiva con mapa de Costa Rica para estudiar para el examen de naturalización.
+
+## Abrirla
+
+No hay nada que instalar ni compilar. Desde esta carpeta:
 
 ```sh
-npm create astro@latest -- --template basics
+python3 -m http.server 8000 -d public
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Luego abre <http://localhost:8000>.
 
-## 🚀 Project Structure
+## Dónde se guardan los eventos
 
-Inside of your Astro project, you'll see the following folders and files:
+- Al entrar con Google: en Firestore, con copia en el navegador. Cada persona ve solo los suyos.
+- Sin entrar, o sin Firebase configurado: solo en el navegador (`localStorage`). Al entrar pasan a la cuenta.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Configurar Firebase (una sola vez, plan gratuito Spark)
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+1. Crea un proyecto en <https://console.firebase.google.com> y agrega una app web.
+2. En **Authentication**, activa el acceso con Google y agrega `ames89.github.io` a los dominios autorizados.
+3. En **Firestore Database**, crea la base en modo producción, pega `firestore.rules` en la pestaña **Reglas** y publícalas.
+4. Copia el objeto `firebaseConfig` de la app web en `public/firebase-config.js`.
 
-## 🧞 Commands
+## Publicación
 
-All commands are run from the root of the project, from a terminal:
+Cada cambio en `main` publica `public/` en <https://ames89.github.io/NaturaliCR/> con `.github/workflows/pages.yml`. En **Settings > Pages**, el origen debe ser **GitHub Actions**.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Archivos
 
-## 👀 Want to learn more?
+En `public/`:
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Archivo | Contenido |
+| --- | --- |
+| `index.html` | Estructura y estilos |
+| `app.js` | Mapa, línea de tiempo, formulario y práctica |
+| `catalogo.js` | Lugares conocidos y eventos sugeridos del resumen |
+| `mapa.js` | Trazos del mapa (Natural Earth, dominio público) |
+| `almacen-local.js` | Guardado en el navegador, sin sesión |
+| `nube.js` | Inicio de sesión y guardado en Firestore |
+| `firebase-config.js` | Datos de tu proyecto de Firebase |
